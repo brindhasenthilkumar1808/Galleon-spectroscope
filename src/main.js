@@ -1,4 +1,4 @@
-import { createCanvasEngine, WORLD } from "./engine.js";
+import { createCanvasEngine } from "./engine.js";
 import { drawWreck } from "./environment.js";
 import { createGameState, resetLevel } from "./state.js";
 import { attachInput } from "./input.js";
@@ -14,6 +14,10 @@ const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
 const levelNumber = document.querySelector("#level-number");
 const objectiveText = document.querySelector("#objective-text");
+const timerValue = document.querySelector("#timer-value");
+const lockStatus = document.querySelector("#lock-status");
+const statusMessage = document.querySelector("#status-message");
+const spectralIndicators = [...document.querySelectorAll("[data-band]")];
 
 function startLevel(level) {
   resetLevel(state, level);
@@ -30,6 +34,16 @@ function render(context, delta, time) {
   drawWreck(context, time);
   const rays = traceSpectrum(state.rigging);
   const lockLines = getLockLines(state.rigging.locks, rays);
+  if (state.scene === "playing") state.elapsed += delta;
+  const remaining = Math.max(0, getLevel(state.level).duration - state.elapsed);
+  timerValue.textContent = `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(Math.floor(remaining % 60)).padStart(2, "0")}`;
+  const illuminated = new Set(rays.filter((ray) => ray.hitLock).map((ray) => ray.index));
+  for (const indicator of spectralIndicators) {
+    indicator.classList.toggle("active", illuminated.has(Number(indicator.dataset.band)));
+  }
+  const openCount = Object.values(state.solvedLocks).filter(Boolean).length;
+  lockStatus.textContent = `${openCount} / ${state.rigging.locks.length} elemental locks aligned`;
+  statusMessage.textContent = state.message;
   drawSpectrum(context, state.rigging, time, rays);
   drawLightSource(context, state.rigging.source, time);
   drawPrism(context, state.rigging.prism);
@@ -51,10 +65,6 @@ function render(context, delta, time) {
   if (state.level === 1 && state.tutorialStep < TUTORIAL_STEPS.length) {
     drawTutorial(context, state.tutorialStep);
   }
-  context.fillStyle = "#b8d3c7";
-  context.font = "16px Georgia, serif";
-  context.textAlign = "center";
-  context.fillText(state.message, WORLD.width / 2, WORLD.height / 2);
 }
 
 createCanvasEngine(canvas, render);

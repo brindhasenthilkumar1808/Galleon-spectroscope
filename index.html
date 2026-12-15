@@ -34,6 +34,19 @@
               <p id="objective-text">Prepare the spectroscope.</p>
             </div>
           </div>
+          <div class="expedition-status">
+            <div class="timer-row">
+              <span class="eyebrow">Pressure reserve</span>
+              <strong id="timer-value" aria-live="polite">01:45</strong>
+            </div>
+            <p class="eyebrow">Spectral bands</p>
+            <div class="spectrum-readout" id="spectrum-readout" aria-label="Detected spectral bands">
+              <span data-band="0">R</span><span data-band="1">O</span><span data-band="2">Y</span>
+              <span data-band="3">G</span><span data-band="4">B</span><span data-band="5">V</span>
+            </div>
+            <p class="lock-status" id="lock-status" aria-live="polite">Waiting for the light.</p>
+            <p class="status-message" id="status-message" aria-live="polite">A beam waits beneath the waves.</p>
+          </div>
           <div class="controls-help">
             <p class="eyebrow">Controls</p>
             <p><kbd>Click</kbd> interact with the rigging</p>
