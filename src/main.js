@@ -3,13 +3,16 @@ import { drawWreck } from "./environment.js";
 import { createGameState } from "./state.js";
 import { attachInput } from "./input.js";
 import { createRigging } from "./rigging.js";
+import { drawLightSource, drawPrism } from "./optics.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
 state.rigging = createRigging(state.level);
 
-function render(context) {
-  drawWreck(context);
+function render(context, delta, time) {
+  drawWreck(context, time);
+  drawLightSource(context, state.rigging.source, time);
+  drawPrism(context, state.rigging.prism);
   context.fillStyle = "#b8d3c7";
   context.font = "16px Georgia, serif";
   context.textAlign = "center";
