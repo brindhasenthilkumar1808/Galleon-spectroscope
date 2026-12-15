@@ -1,7 +1,9 @@
 export function matchesAbsorptionLines(requiredLines, observedLines) {
   if (requiredLines.length !== observedLines.length) return false;
   const required = new Set(requiredLines);
-  return required.size === observedLines.length && observedLines.every((line) => required.has(line));
+  const observed = new Set(observedLines);
+  return required.size === observed.size && observed.size === observedLines.length
+    && observedLines.every((line) => required.has(line));
 }
 
 export function identifyElement(lines, locks) {
@@ -11,6 +13,13 @@ export function identifyElement(lines, locks) {
 export function getAbsorptionMask(requiredLines, illuminatedLines) {
   const illuminated = new Set(illuminatedLines);
   return requiredLines.filter((line) => illuminated.has(line));
+}
+
+export function validateLockPatterns(locks, illuminatedByLock) {
+  return Object.fromEntries(locks.map((lock) => [
+    lock.id,
+    matchesAbsorptionLines(lock.lines, illuminatedByLock[lock.id] ?? []),
+  ]));
 }
 
 export function drawLock(context, lock, open = false, illuminated = []) {
