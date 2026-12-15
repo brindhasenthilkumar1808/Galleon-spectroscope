@@ -1,18 +1,28 @@
 import { getLevel } from "./levels.js";
 
 export function updateBallast(ballast, delta, level) {
-  const speed = getLevel(level).ballastSpeed;
+  const maxSpeed = getLevel(level).ballastSpeed;
+  const acceleration = maxSpeed / ballast.mass;
+  ballast.velocity += ballast.direction * acceleration * delta;
+  ballast.velocity *= Math.pow(ballast.drag, delta * 60);
+  ballast.velocity = Math.max(-maxSpeed, Math.min(maxSpeed, ballast.velocity));
   ballast.x += ballast.velocity * delta;
-  ballast.velocity += ballast.direction * speed * delta * 0.18;
   if (ballast.x <= 498) {
     ballast.x = 498;
     ballast.direction = 1;
-    ballast.velocity = Math.abs(ballast.velocity);
+    ballast.velocity = Math.abs(ballast.velocity) * 0.72;
   } else if (ballast.x >= 715) {
     ballast.x = 715;
     ballast.direction = -1;
-    ballast.velocity = -Math.abs(ballast.velocity);
+    ballast.velocity = -Math.abs(ballast.velocity) * 0.72;
   }
+}
+
+export function ballastOverlaps(ballast, point, radius = 0) {
+  const dx = ballast.x - point.x;
+  const dy = 452 - point.y;
+  const combinedRadius = ballast.radius + radius;
+  return dx * dx + dy * dy <= combinedRadius * combinedRadius;
 }
 
 export function drawBallast(context, ballast, time) {
