@@ -137,6 +137,8 @@ h2 span { color: var(--brass); }
 .spectrum-readout [data-band="5"].active { color: #c29bff; border-color: #c29bff; box-shadow: 0 0 10px #c29bff55; }
 .lock-status { margin: 11px 0 0; color: #d3c59f; font-size: 11px; }
 .status-message { min-height: 32px; margin: 8px 0 0; color: #a8c0b9; font-size: 11px; line-height: 1.5; }
+.field-note { margin-top: 15px; padding: 11px 10px; border-left: 2px solid #6f9b94; background: #0a2029; }
+.field-note p:last-child { margin: 6px 0 0; color: #b8c8bd; font-size: 11px; line-height: 1.55; }
 .status-dot {
   width: 8px;
   height: 8px;

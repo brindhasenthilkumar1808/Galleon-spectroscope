@@ -12,6 +12,7 @@ import { drawBallast, kickBallast, updateBallast } from "./ballast.js";
 import { createAudio } from "./audio.js";
 import { drawParticles, spawnBurst, updateParticles } from "./effects.js";
 import { drawOutcome, outcomeButtonAt } from "./outcome.js";
+import { getEducationalFeedback } from "./education.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
@@ -22,6 +23,7 @@ const objectiveText = document.querySelector("#objective-text");
 const timerValue = document.querySelector("#timer-value");
 const lockStatus = document.querySelector("#lock-status");
 const statusMessage = document.querySelector("#status-message");
+const educationNote = document.querySelector("#education-note");
 const spectralIndicators = [...document.querySelectorAll("[data-band]")];
 
 function startLevel(level) {
@@ -42,6 +44,7 @@ function render(context, delta, time) {
   drawWreck(context, time);
   const rays = traceSpectrum(state.rigging);
   const lockLines = getLockLines(state.rigging.locks, rays);
+  educationNote.textContent = getEducationalFeedback(state, rays, lockLines);
   if (state.scene === "playing") state.elapsed += delta;
   const remaining = Math.max(0, getLevel(state.level).duration - state.elapsed);
   if (state.scene === "playing" && remaining === 0) showOutcome(state, "lost");
