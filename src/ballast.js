@@ -25,6 +25,12 @@ export function ballastOverlaps(ballast, point, radius = 0) {
   return dx * dx + dy * dy <= combinedRadius * combinedRadius;
 }
 
+export function kickBallast(ballast) {
+  ballast.direction *= -1;
+  ballast.velocity += ballast.direction * 36;
+  return ballast.direction;
+}
+
 export function drawBallast(context, ballast, time) {
   context.save();
   context.translate(ballast.x, 452 + Math.sin(time * 1.4) * 1.5);

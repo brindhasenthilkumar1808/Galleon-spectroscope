@@ -8,7 +8,7 @@ import { drawLock } from "./locks.js";
 import { drawMirror, drawSwitch, toggleSwitch } from "./mirrors.js";
 import { getLevel } from "./levels.js";
 import { drawTutorial, TUTORIAL_STEPS } from "./tutorial.js";
-import { drawBallast, updateBallast } from "./ballast.js";
+import { drawBallast, kickBallast, updateBallast } from "./ballast.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
@@ -44,6 +44,12 @@ attachInput(canvas, {
       && state.tutorialStep < TUTORIAL_STEPS.length) {
       state.tutorialStep += 1;
       state.message = "Lesson noted. Follow the light.";
+      return;
+    }
+    if (Math.abs(point.x - state.rigging.ballast.x) < 52 && Math.abs(point.y - 452) < 35) {
+      const direction = kickBallast(state.rigging.ballast);
+      state.ballastCycles = (state.ballastCycles ?? 0) + 1;
+      state.message = direction > 0 ? "Ballast pushed to starboard." : "Ballast pushed to port.";
       return;
     }
     const control = state.rigging.switches.find((item) =>
