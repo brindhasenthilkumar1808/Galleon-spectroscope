@@ -16,6 +16,17 @@ export function getDispersedRays(source, prism) {
   }));
 }
 
+export function reflectAngle(incomingAngle, panelAngle) {
+  return 2 * panelAngle - incomingAngle;
+}
+
+export function rayPoint(origin, angle, distance) {
+  return {
+    x: origin.x + Math.cos(angle) * distance,
+    y: origin.y + Math.sin(angle) * distance,
+  };
+}
+
 export function drawSpectrum(context, source, prism, time) {
   context.save();
   context.globalCompositeOperation = "screen";
