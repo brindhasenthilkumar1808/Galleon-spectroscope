@@ -1,6 +1,16 @@
 import { getLevel } from "./levels.js";
 
 export function updateBallast(ballast, delta, level) {
+  if (level === 2) {
+    ballast.surgeTimer = (ballast.surgeTimer ?? 0) + delta;
+    if (ballast.surgeTimer >= 4.2) {
+      ballast.surgeTimer -= 4.2;
+      ballast.direction *= -1;
+      ballast.velocity += ballast.direction * 24;
+      ballast.surge = 0.6;
+    }
+  }
+  ballast.surge = Math.max(0, (ballast.surge ?? 0) - delta);
   const maxSpeed = getLevel(level).ballastSpeed;
   const acceleration = maxSpeed / ballast.mass;
   ballast.velocity += ballast.direction * acceleration * delta;
@@ -34,6 +44,10 @@ export function kickBallast(ballast) {
 export function drawBallast(context, ballast, time) {
   context.save();
   context.translate(ballast.x, 452 + Math.sin(time * 1.4) * 1.5);
+  if (ballast.surge > 0) {
+    context.shadowColor = "#ff7352";
+    context.shadowBlur = 18 * (ballast.surge / 0.6);
+  }
   context.fillStyle = "#1c1b19";
   context.strokeStyle = "#957950";
   context.lineWidth = 3;
