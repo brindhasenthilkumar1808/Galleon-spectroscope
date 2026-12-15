@@ -5,7 +5,7 @@ import { attachInput } from "./input.js";
 import { createRigging } from "./rigging.js";
 import { drawLightSource, drawPrism, drawSpectrum } from "./optics.js";
 import { drawLock } from "./locks.js";
-import { drawMirror, drawSwitch } from "./mirrors.js";
+import { drawMirror, drawSwitch, toggleSwitch } from "./mirrors.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
@@ -29,8 +29,15 @@ function render(context, delta, time) {
 
 createCanvasEngine(canvas, render);
 attachInput(canvas, {
-  pointer() {
-    state.message = "The rigging will answer when the expedition begins.";
+  pointer(point) {
+    const control = state.rigging.switches.find((item) =>
+      Math.abs(point.x - item.x) < 44 && Math.abs(point.y - item.y) < 24,
+    );
+    if (control && toggleSwitch(state.rigging, control.id)) {
+      state.message = `${control.label} toggled — connected mirror rotated exactly 45°.`;
+      return;
+    }
+    state.message = "Click a brass switch to rotate its mirror.";
   },
   key(key) {
     if (key === "r") state.message = "The expedition is ready to restart.";

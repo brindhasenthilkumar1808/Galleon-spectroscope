@@ -24,7 +24,10 @@ export function toggleSwitch(rigging, switchId) {
   control.on = !control.on;
 
   for (const mirror of rigging.mirrors) {
-    if (mirror.switchId === switchId) mirror.angle += Math.PI / 4;
+    if (mirror.switchId === switchId) {
+      mirror.angle += MIRROR_STEP;
+      mirror.turns = (mirror.turns ?? 0) + 1;
+    }
   }
   return true;
 }
@@ -45,3 +48,5 @@ export function drawSwitch(context, control) {
   context.fillText(`${control.label} ${control.on ? "ON" : "OFF"}`, 0, 4);
   context.restore();
 }
+export const MIRROR_STEP = Math.PI / 4;
+
