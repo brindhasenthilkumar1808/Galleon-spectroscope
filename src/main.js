@@ -7,6 +7,7 @@ import { drawLightSource, drawPrism, drawSpectrum } from "./optics.js";
 import { drawLock } from "./locks.js";
 import { drawMirror, drawSwitch, toggleSwitch } from "./mirrors.js";
 import { getLevel } from "./levels.js";
+import { drawTutorial, TUTORIAL_STEPS } from "./tutorial.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
@@ -24,6 +25,9 @@ function render(context, delta, time) {
   }
   for (const mirror of state.rigging.mirrors) drawMirror(context, mirror);
   for (const control of state.rigging.switches) drawSwitch(context, control);
+  if (state.level === 1 && state.tutorialStep < TUTORIAL_STEPS.length) {
+    drawTutorial(context, state.tutorialStep);
+  }
   context.fillStyle = "#b8d3c7";
   context.font = "16px Georgia, serif";
   context.textAlign = "center";
@@ -33,6 +37,12 @@ function render(context, delta, time) {
 createCanvasEngine(canvas, render);
 attachInput(canvas, {
   pointer(point) {
+    if (state.level === 1 && point.x < 370 && point.y >= 110 && point.y <= 240
+      && state.tutorialStep < TUTORIAL_STEPS.length) {
+      state.tutorialStep += 1;
+      state.message = "Lesson noted. Follow the light.";
+      return;
+    }
     const control = state.rigging.switches.find((item) =>
       Math.abs(point.x - item.x) < 44 && Math.abs(point.y - item.y) < 24,
     );
@@ -43,6 +53,11 @@ attachInput(canvas, {
     state.message = "Click a brass switch to rotate its mirror.";
   },
   key(key) {
+    if ((key === "enter" || key === " ") && state.level === 1
+      && state.tutorialStep < TUTORIAL_STEPS.length) {
+      state.tutorialStep += 1;
+      return;
+    }
     if (key === "r") state.message = "The expedition is ready to restart.";
   },
 });

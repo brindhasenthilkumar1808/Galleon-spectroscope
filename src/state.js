@@ -2,6 +2,7 @@ export function createGameState() {
   return {
     scene: "title",
     level: 1,
+    tutorialStep: 0,
     elapsed: 0,
     switches: {},
     solvedLocks: {},
