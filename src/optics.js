@@ -7,6 +7,44 @@ export const SPECTRAL_BANDS = Object.freeze([
   { name: "violet", wavelength: 410, color: "#c29bff", index: 5 },
 ]);
 
+export function getDispersedRays(source, prism) {
+  const approach = Math.atan2(prism.y - source.y, prism.x - source.x);
+  return SPECTRAL_BANDS.map((band) => ({
+    ...band,
+    origin: { x: prism.x, y: prism.y },
+    angle: approach + (band.index - 2.5) * 0.045,
+  }));
+}
+
+export function drawSpectrum(context, source, prism, time) {
+  context.save();
+  context.globalCompositeOperation = "screen";
+  context.lineCap = "round";
+  const approach = Math.atan2(prism.y - source.y, prism.x - source.x);
+  context.strokeStyle = "#fff1bd";
+  context.globalAlpha = 0.75;
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(source.x + Math.cos(approach) * 22, source.y + Math.sin(approach) * 22);
+  context.lineTo(prism.x, prism.y);
+  context.stroke();
+
+  for (const ray of getDispersedRays(source, prism)) {
+    const length = 440;
+    const shimmer = 0.78 + Math.sin(time * 4 + ray.index) * 0.1;
+    context.globalAlpha = shimmer;
+    context.strokeStyle = ray.color;
+    context.lineWidth = 2.4;
+    context.shadowColor = ray.color;
+    context.shadowBlur = 9;
+    context.beginPath();
+    context.moveTo(ray.origin.x, ray.origin.y);
+    context.lineTo(ray.origin.x + Math.cos(ray.angle) * length, ray.origin.y + Math.sin(ray.angle) * length);
+    context.stroke();
+  }
+  context.restore();
+}
+
 export function drawLightSource(context, source, time) {
   const pulse = 0.84 + Math.sin(time * 2.4) * 0.08;
   const glow = context.createRadialGradient(source.x, source.y, 3, source.x, source.y, 58);

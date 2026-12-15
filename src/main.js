@@ -3,7 +3,7 @@ import { drawWreck } from "./environment.js";
 import { createGameState } from "./state.js";
 import { attachInput } from "./input.js";
 import { createRigging } from "./rigging.js";
-import { drawLightSource, drawPrism } from "./optics.js";
+import { drawLightSource, drawPrism, drawSpectrum } from "./optics.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
@@ -11,6 +11,7 @@ state.rigging = createRigging(state.level);
 
 function render(context, delta, time) {
   drawWreck(context, time);
+  drawSpectrum(context, state.rigging.source, state.rigging.prism, time);
   drawLightSource(context, state.rigging.source, time);
   drawPrism(context, state.rigging.prism);
   context.fillStyle = "#b8d3c7";
