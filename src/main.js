@@ -1,14 +1,16 @@
 import { createCanvasEngine, WORLD } from "./engine.js";
 import { drawWreck } from "./environment.js";
+import { createGameState } from "./state.js";
 
 const canvas = document.querySelector("#game-canvas");
+const state = createGameState();
 
 function render(context) {
   drawWreck(context);
   context.fillStyle = "#b8d3c7";
   context.font = "16px Georgia, serif";
   context.textAlign = "center";
-  context.fillText("The galleon sleeps below.", WORLD.width / 2, WORLD.height / 2);
+  context.fillText(state.message, WORLD.width / 2, WORLD.height / 2);
 }
 
 createCanvasEngine(canvas, render);
