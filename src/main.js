@@ -1,6 +1,6 @@
 import { createCanvasEngine, WORLD } from "./engine.js";
 import { drawWreck } from "./environment.js";
-import { createGameState } from "./state.js";
+import { createGameState, resetLevel } from "./state.js";
 import { attachInput } from "./input.js";
 import { createRigging } from "./rigging.js";
 import { drawLightSource, drawPrism, drawSpectrum } from "./optics.js";
@@ -12,9 +12,20 @@ import { drawBallast, kickBallast, updateBallast } from "./ballast.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
+const levelNumber = document.querySelector("#level-number");
+const objectiveText = document.querySelector("#objective-text");
+
+function startLevel(level) {
+  resetLevel(state, level);
+  state.rigging = createRigging(state.level);
+  state.tutorialStep = state.level === 1 ? 0 : TUTORIAL_STEPS.length;
+  levelNumber.textContent = String(state.level).padStart(2, "0");
+  objectiveText.textContent = getLevel(state.level).objective;
+}
+
 state.rigging = createRigging(state.level);
-document.querySelector("#level-number").textContent = String(state.level).padStart(2, "0");
-document.querySelector("#objective-text").textContent = getLevel(state.level).objective;
+levelNumber.textContent = String(state.level).padStart(2, "0");
+objectiveText.textContent = getLevel(state.level).objective;
 
 function render(context, delta, time) {
   updateBallast(state.rigging.ballast, delta, state.level);
@@ -62,11 +73,15 @@ attachInput(canvas, {
     state.message = "Click a brass switch to rotate its mirror.";
   },
   key(key) {
+    if (key === "1" || key === "2") {
+      startLevel(Number(key));
+      return;
+    }
     if ((key === "enter" || key === " ") && state.level === 1
       && state.tutorialStep < TUTORIAL_STEPS.length) {
       state.tutorialStep += 1;
       return;
     }
-    if (key === "r") state.message = "The expedition is ready to restart.";
+    if (key === "r") startLevel(state.level);
   },
 });
