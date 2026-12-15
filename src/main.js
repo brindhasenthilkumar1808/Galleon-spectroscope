@@ -8,6 +8,7 @@ import { drawLock } from "./locks.js";
 import { drawMirror, drawSwitch, toggleSwitch } from "./mirrors.js";
 import { getLevel } from "./levels.js";
 import { drawTutorial, TUTORIAL_STEPS } from "./tutorial.js";
+import { drawBallast, updateBallast } from "./ballast.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
@@ -16,6 +17,7 @@ document.querySelector("#level-number").textContent = String(state.level).padSta
 document.querySelector("#objective-text").textContent = getLevel(state.level).objective;
 
 function render(context, delta, time) {
+  updateBallast(state.rigging.ballast, delta, state.level);
   drawWreck(context, time);
   drawSpectrum(context, state.rigging.source, state.rigging.prism, time);
   drawLightSource(context, state.rigging.source, time);
@@ -25,6 +27,7 @@ function render(context, delta, time) {
   }
   for (const mirror of state.rigging.mirrors) drawMirror(context, mirror);
   for (const control of state.rigging.switches) drawSwitch(context, control);
+  drawBallast(context, state.rigging.ballast, time);
   if (state.level === 1 && state.tutorialStep < TUTORIAL_STEPS.length) {
     drawTutorial(context, state.tutorialStep);
   }
