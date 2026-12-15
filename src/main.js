@@ -4,6 +4,7 @@ import { createGameState } from "./state.js";
 import { attachInput } from "./input.js";
 import { createRigging } from "./rigging.js";
 import { drawLightSource, drawPrism, drawSpectrum } from "./optics.js";
+import { drawLock } from "./locks.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
@@ -14,6 +15,9 @@ function render(context, delta, time) {
   drawSpectrum(context, state.rigging.source, state.rigging.prism, time);
   drawLightSource(context, state.rigging.source, time);
   drawPrism(context, state.rigging.prism);
+  for (const lock of state.rigging.locks) {
+    drawLock(context, lock, Boolean(state.solvedLocks[lock.id]));
+  }
   context.fillStyle = "#b8d3c7";
   context.font = "16px Georgia, serif";
   context.textAlign = "center";
