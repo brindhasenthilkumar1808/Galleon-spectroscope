@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071d2b">
+    <meta name="description" content="A light-bending physics puzzle aboard a sunken galleon.">
+    <title>Galleon Spectroscope</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">A deep-sea optics puzzle</p>
+          <h1>Galleon <span>Spectroscope</span></h1>
+        </div>
+        <p class="edition">FIELD NOTES <b>·</b> G1541</p>
+      </header>
+      <section class="game-layout" aria-label="Game">
+        <div class="viewport">
+          <canvas id="game-canvas" aria-label="Galleon Spectroscope playfield"></canvas>
+          <div class="canvas-hint" id="canvas-hint">The wreck is waiting in the dark…</div>
+        </div>
+        <aside class="control-panel" aria-label="Puzzle controls">
+          <div class="panel-heading">
+            <p class="eyebrow">Ship's log</p>
+            <h2>Expedition <span id="level-number">01</span></h2>
+          </div>
+          <div class="objective-card">
+            <span class="status-dot"></span>
+            <div>
+              <p class="eyebrow">Current objective</p>
+              <p id="objective-text">Prepare the spectroscope.</p>
+            </div>
+          </div>
+          <div class="controls-help">
+            <p class="eyebrow">Controls</p>
+            <p><kbd>Click</kbd> interact with the rigging</p>
+            <p><kbd>R</kbd> restart expedition</p>
+            <p><kbd>1</kbd> / <kbd>2</kbd> select a room</p>
+          </div>
+        </aside>
+      </section>
+      <footer class="footer-note">BENEATH THE SURFACE <span>—</span> FOLLOW THE LIGHT</footer>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
