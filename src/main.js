@@ -6,10 +6,13 @@ import { createRigging } from "./rigging.js";
 import { drawLightSource, drawPrism, drawSpectrum } from "./optics.js";
 import { drawLock } from "./locks.js";
 import { drawMirror, drawSwitch, toggleSwitch } from "./mirrors.js";
+import { getLevel } from "./levels.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
 state.rigging = createRigging(state.level);
+document.querySelector("#level-number").textContent = String(state.level).padStart(2, "0");
+document.querySelector("#objective-text").textContent = getLevel(state.level).objective;
 
 function render(context, delta, time) {
   drawWreck(context, time);
