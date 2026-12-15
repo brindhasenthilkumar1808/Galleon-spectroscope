@@ -9,9 +9,13 @@ import { drawMirror, drawSwitch, toggleSwitch } from "./mirrors.js";
 import { getLevel } from "./levels.js";
 import { drawTutorial, TUTORIAL_STEPS } from "./tutorial.js";
 import { drawBallast, kickBallast, updateBallast } from "./ballast.js";
+import { createAudio } from "./audio.js";
+import { drawParticles, spawnBurst, updateParticles } from "./effects.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
+state.particles = [];
+const audio = createAudio();
 const levelNumber = document.querySelector("#level-number");
 const objectiveText = document.querySelector("#objective-text");
 const timerValue = document.querySelector("#timer-value");
@@ -31,6 +35,7 @@ startLevel(1);
 
 function render(context, delta, time) {
   updateBallast(state.rigging.ballast, delta, state.level);
+  updateParticles(state.particles, delta);
   drawWreck(context, time);
   const rays = traceSpectrum(state.rigging);
   const lockLines = getLockLines(state.rigging.locks, rays);
@@ -62,6 +67,7 @@ function render(context, delta, time) {
   for (const mirror of state.rigging.mirrors) drawMirror(context, mirror);
   for (const control of state.rigging.switches) drawSwitch(context, control);
   drawBallast(context, state.rigging.ballast, time);
+  drawParticles(context, state.particles);
   if (state.level === 1 && state.tutorialStep < TUTORIAL_STEPS.length) {
     drawTutorial(context, state.tutorialStep);
   }
@@ -70,6 +76,7 @@ function render(context, delta, time) {
 createCanvasEngine(canvas, render);
 attachInput(canvas, {
   pointer(point) {
+    audio.start();
     if (state.level === 1 && point.x < 370 && point.y >= 110 && point.y <= 240
       && state.tutorialStep < TUTORIAL_STEPS.length) {
       state.tutorialStep += 1;
@@ -77,6 +84,7 @@ attachInput(canvas, {
       return;
     }
     if (Math.abs(point.x - state.rigging.ballast.x) < 52 && Math.abs(point.y - 452) < 35) {
+      audio.click();
       const direction = kickBallast(state.rigging.ballast);
       state.ballastCycles = (state.ballastCycles ?? 0) + 1;
       state.message = direction > 0 ? "Ballast pushed to starboard." : "Ballast pushed to port.";
@@ -86,12 +94,15 @@ attachInput(canvas, {
       Math.abs(point.x - item.x) < 44 && Math.abs(point.y - item.y) < 24,
     );
     if (control && toggleSwitch(state.rigging, control.id)) {
+      audio.click();
+      spawnBurst(state.particles, control.x, control.y, "#e7c77f");
       state.message = `${control.label} toggled — connected mirror rotated exactly 45°.`;
       return;
     }
     state.message = "Click a brass switch to rotate its mirror.";
   },
   key(key) {
+    audio.start();
     if (key === "1" || key === "2") {
       startLevel(Number(key));
       return;
