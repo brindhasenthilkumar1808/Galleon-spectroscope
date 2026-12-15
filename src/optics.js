@@ -1,3 +1,5 @@
+import { raySegmentHit } from "./geometry.js";
+
 export const SPECTRAL_BANDS = Object.freeze([
   { name: "red", wavelength: 700, color: "#ff665e", index: 0 },
   { name: "orange", wavelength: 620, color: "#ffad5c", index: 1 },
@@ -12,8 +14,127 @@ export function getDispersedRays(source, prism) {
   return SPECTRAL_BANDS.map((band) => ({
     ...band,
     origin: { x: prism.x, y: prism.y },
-    angle: approach + (band.index - 2.5) * 0.045,
+    angle: approach + (band.index - 2.5) * 0.09,
   }));
+}
+
+function rayCircleDistance(origin, direction, circle) {
+  const dx = origin.x - circle.x;
+  const dy = origin.y - circle.y;
+  const b = dx * direction.x + dy * direction.y;
+  const c = dx * dx + dy * dy - circle.radius * circle.radius;
+  const discriminant = b * b - c;
+  if (discriminant < 0) return Infinity;
+  const near = -b - Math.sqrt(discriminant);
+  const far = -b + Math.sqrt(discriminant);
+  return near >= 0 ? near : far >= 0 ? far : Infinity;
+}
+
+function rayRectDistance(origin, direction, rect) {
+  let near = -Infinity;
+  let far = Infinity;
+  for (const [position, vector, minimum, maximum] of [
+    [origin.x, direction.x, rect.left, rect.right],
+    [origin.y, direction.y, rect.top, rect.bottom],
+  ]) {
+    if (Math.abs(vector) < 1e-8) {
+      if (position < minimum || position > maximum) return Infinity;
+      continue;
+    }
+    const first = (minimum - position) / vector;
+    const second = (maximum - position) / vector;
+    near = Math.max(near, Math.min(first, second));
+    far = Math.min(far, Math.max(first, second));
+  }
+  if (far < Math.max(near, 0)) return Infinity;
+  return near >= 0 ? near : far;
+}
+
+export function traceSpectrum(rigging) {
+  return getDispersedRays(rigging.source, rigging.prism).map((ray) => {
+    const path = [];
+    let origin = { ...ray.origin };
+    let angle = ray.angle;
+    let hitLock = null;
+    let blocked = false;
+    let ignoredMirrorId = null;
+
+    for (let bounce = 0; bounce < 3; bounce += 1) {
+      const direction = { x: Math.cos(angle), y: Math.sin(angle) };
+      let nearest = { distance: Infinity, type: "edge" };
+      const edgeDistance = rayRectDistance(origin, direction, { left: 0, right: 930, top: 32, bottom: 430 });
+      nearest = { distance: edgeDistance, type: "edge" };
+
+      for (const mirror of rigging.mirrors) {
+        if (mirror.id === ignoredMirrorId) continue;
+        const halfLength = 34;
+        const start = {
+          x: mirror.x - Math.cos(mirror.angle) * halfLength,
+          y: mirror.y - Math.sin(mirror.angle) * halfLength,
+        };
+        const end = {
+          x: mirror.x + Math.cos(mirror.angle) * halfLength,
+          y: mirror.y + Math.sin(mirror.angle) * halfLength,
+        };
+        const intersection = raySegmentHit(origin, direction, start, end);
+        if (intersection && intersection.distance < nearest.distance) {
+          nearest = { distance: intersection.distance, type: "mirror", point: intersection, mirror };
+        }
+      }
+
+      for (const lock of rigging.locks) {
+        const distance = rayRectDistance(origin, direction, {
+          left: lock.x - 56,
+          right: lock.x + 56,
+          top: lock.y - 42,
+          bottom: lock.y + 42,
+        });
+        if (distance < nearest.distance) {
+          nearest = { distance, type: "lock", lock };
+        }
+      }
+
+      const ballastDistance = rayCircleDistance(origin, direction, {
+        x: rigging.ballast.x,
+        y: 452,
+        radius: rigging.ballast.radius,
+      });
+      if (ballastDistance < nearest.distance) {
+        nearest = { distance: ballastDistance, type: "ballast" };
+      }
+
+      if (!Number.isFinite(nearest.distance)) break;
+      const endPoint = {
+        x: origin.x + direction.x * nearest.distance,
+        y: origin.y + direction.y * nearest.distance,
+      };
+      path.push({ start: origin, end: endPoint });
+      if (nearest.type === "lock") {
+        hitLock = nearest.lock.id;
+        break;
+      }
+      if (nearest.type === "ballast") {
+        blocked = true;
+        break;
+      }
+      if (nearest.type !== "mirror") break;
+      origin = {
+        x: nearest.point.x + direction.x * 0.5,
+        y: nearest.point.y + direction.y * 0.5,
+      };
+      angle = reflectAngle(angle, nearest.mirror.angle);
+      ignoredMirrorId = nearest.mirror.id;
+    }
+
+    return { ...ray, path, hitLock, blocked };
+  });
+}
+
+export function getLockLines(locks, rays) {
+  return Object.fromEntries(locks.map((lock) => [
+    lock.id,
+    rays.filter((ray) => ray.hitLock === lock.id).map((ray) => ray.index),
+  ]));
 }
 
 export function reflectAngle(incomingAngle, panelAngle) {
@@ -27,31 +148,31 @@ export function rayPoint(origin, angle, distance) {
   };
 }
 
-export function drawSpectrum(context, source, prism, time) {
+export function drawSpectrum(context, rigging, time, rays = traceSpectrum(rigging)) {
   context.save();
   context.globalCompositeOperation = "screen";
   context.lineCap = "round";
-  const approach = Math.atan2(prism.y - source.y, prism.x - source.x);
   context.strokeStyle = "#fff1bd";
   context.globalAlpha = 0.75;
   context.lineWidth = 3;
   context.beginPath();
-  context.moveTo(source.x + Math.cos(approach) * 22, source.y + Math.sin(approach) * 22);
-  context.lineTo(prism.x, prism.y);
+  context.moveTo(rigging.source.x + 22, rigging.source.y);
+  context.lineTo(rigging.prism.x, rigging.prism.y);
   context.stroke();
 
-  for (const ray of getDispersedRays(source, prism)) {
-    const length = 440;
+  for (const ray of rays) {
     const shimmer = 0.78 + Math.sin(time * 4 + ray.index) * 0.1;
     context.globalAlpha = shimmer;
     context.strokeStyle = ray.color;
     context.lineWidth = 2.4;
     context.shadowColor = ray.color;
     context.shadowBlur = 9;
-    context.beginPath();
-    context.moveTo(ray.origin.x, ray.origin.y);
-    context.lineTo(ray.origin.x + Math.cos(ray.angle) * length, ray.origin.y + Math.sin(ray.angle) * length);
-    context.stroke();
+    for (const segment of ray.path) {
+      context.beginPath();
+      context.moveTo(segment.start.x, segment.start.y);
+      context.lineTo(segment.end.x, segment.end.y);
+      context.stroke();
+    }
   }
   context.restore();
 }

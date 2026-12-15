@@ -3,8 +3,8 @@ import { drawWreck } from "./environment.js";
 import { createGameState, resetLevel } from "./state.js";
 import { attachInput } from "./input.js";
 import { createRigging } from "./rigging.js";
-import { drawLightSource, drawPrism, drawSpectrum } from "./optics.js";
-import { drawLock } from "./locks.js";
+import { drawLightSource, drawPrism, drawSpectrum, getLockLines, traceSpectrum } from "./optics.js";
+import { drawLock, matchesAbsorptionLines } from "./locks.js";
 import { drawMirror, drawSwitch, toggleSwitch } from "./mirrors.js";
 import { getLevel } from "./levels.js";
 import { drawTutorial, TUTORIAL_STEPS } from "./tutorial.js";
@@ -23,18 +23,27 @@ function startLevel(level) {
   objectiveText.textContent = getLevel(state.level).objective;
 }
 
-state.rigging = createRigging(state.level);
-levelNumber.textContent = String(state.level).padStart(2, "0");
-objectiveText.textContent = getLevel(state.level).objective;
+startLevel(1);
 
 function render(context, delta, time) {
   updateBallast(state.rigging.ballast, delta, state.level);
   drawWreck(context, time);
-  drawSpectrum(context, state.rigging.source, state.rigging.prism, time);
+  const rays = traceSpectrum(state.rigging);
+  const lockLines = getLockLines(state.rigging.locks, rays);
+  drawSpectrum(context, state.rigging, time, rays);
   drawLightSource(context, state.rigging.source, time);
   drawPrism(context, state.rigging.prism);
+  const interlockReleased = state.level === 1 || state.rigging.switches.every((control) => control.on);
   for (const lock of state.rigging.locks) {
-    drawLock(context, lock, Boolean(state.solvedLocks[lock.id]));
+    const solved = interlockReleased && matchesAbsorptionLines(lock.lines, lockLines[lock.id]);
+    state.solvedLocks[lock.id] = solved;
+    drawLock(context, lock, solved, lockLines[lock.id]);
+  }
+  if (state.scene === "playing" && state.rigging.locks.every((lock) => state.solvedLocks[lock.id])) {
+    state.scene = "won";
+    state.outcome = "won";
+    state.message = "Every elemental lock is open.";
+    state.messageTime = Infinity;
   }
   for (const mirror of state.rigging.mirrors) drawMirror(context, mirror);
   for (const control of state.rigging.switches) drawSwitch(context, control);
