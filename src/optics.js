@@ -96,7 +96,7 @@ export function traceSpectrum(rigging) {
 
       const ballastDistance = rayCircleDistance(origin, direction, {
         x: rigging.ballast.x,
-        y: 452,
+        y: rigging.ballast.beamY,
         radius: rigging.ballast.radius,
       });
       if (ballastDistance < nearest.distance) {

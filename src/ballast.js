@@ -30,7 +30,7 @@ export function updateBallast(ballast, delta, level) {
 
 export function ballastOverlaps(ballast, point, radius = 0) {
   const dx = ballast.x - point.x;
-  const dy = 452 - point.y;
+  const dy = ballast.beamY - point.y;
   const combinedRadius = ballast.radius + radius;
   return dx * dx + dy * dy <= combinedRadius * combinedRadius;
 }
@@ -43,7 +43,7 @@ export function kickBallast(ballast) {
 
 export function drawBallast(context, ballast, time) {
   context.save();
-  context.translate(ballast.x, 452 + Math.sin(time * 1.4) * 1.5);
+  context.translate(ballast.x, ballast.y + Math.sin(time * 1.4) * 1.5);
   if (ballast.surge > 0) {
     context.shadowColor = "#ff7352";
     context.shadowBlur = 18 * (ballast.surge / 0.6);

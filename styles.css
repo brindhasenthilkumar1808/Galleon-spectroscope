@@ -14,7 +14,7 @@
 * { box-sizing: border-box; }
 
 body {
-  min-width: 320px;
+  min-width: 0;
   min-height: 100vh;
   margin: 0;
   background:
@@ -166,7 +166,7 @@ kbd {
 .footer-note span { padding: 0 6px; color: var(--brass); }
 
 @media (max-width: 760px) {
-  .game-shell { width: min(100% - 24px, 620px); padding-top: 18px; }
+  .game-shell { width: min(620px, calc(100% - 24px)); padding-top: 18px; }
   .game-layout { flex-direction: column; }
   .control-panel { flex-basis: auto; padding: 17px; }
   .controls-help { margin-top: 0; }

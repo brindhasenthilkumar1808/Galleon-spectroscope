@@ -68,9 +68,9 @@ function render(context, delta, time) {
   if (state.scene === "playing" && state.rigging.locks.every((lock) => state.solvedLocks[lock.id])) {
     showOutcome(state, "won");
   }
+  drawBallast(context, state.rigging.ballast, time);
   for (const mirror of state.rigging.mirrors) drawMirror(context, mirror);
   for (const control of state.rigging.switches) drawSwitch(context, control);
-  drawBallast(context, state.rigging.ballast, time);
   drawParticles(context, state.particles);
   if (state.level === 1 && state.tutorialStep < TUTORIAL_STEPS.length) {
     drawTutorial(context, state.tutorialStep);
@@ -94,13 +94,6 @@ attachInput(canvas, {
       state.message = "Lesson noted. Follow the light.";
       return;
     }
-    if (Math.abs(point.x - state.rigging.ballast.x) < 52 && Math.abs(point.y - 452) < 35) {
-      audio.click();
-      const direction = kickBallast(state.rigging.ballast);
-      state.ballastCycles = (state.ballastCycles ?? 0) + 1;
-      state.message = direction > 0 ? "Ballast pushed to starboard." : "Ballast pushed to port.";
-      return;
-    }
     const control = state.rigging.switches.find((item) =>
       Math.abs(point.x - item.x) < 44 && Math.abs(point.y - item.y) < 24,
     );
@@ -108,6 +101,13 @@ attachInput(canvas, {
       audio.click();
       spawnBurst(state.particles, control.x, control.y, "#e7c77f");
       state.message = `${control.label} toggled — connected mirror rotated exactly 45°.`;
+      return;
+    }
+    if (Math.abs(point.x - state.rigging.ballast.x) < 52 && Math.abs(point.y - state.rigging.ballast.y) < 35) {
+      audio.click();
+      const direction = kickBallast(state.rigging.ballast);
+      state.ballastCycles = (state.ballastCycles ?? 0) + 1;
+      state.message = direction > 0 ? "Ballast pushed to starboard." : "Ballast pushed to port.";
       return;
     }
     state.message = "Click a brass switch to rotate its mirror.";

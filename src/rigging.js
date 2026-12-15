@@ -19,6 +19,6 @@ export function createRigging(level) {
           { id: "salt-lock", x: 818, y: 360, element: "SALT", lines: [3, 4, 5], color: "#81d8dc" },
         ]
       : [{ id: "copper-lock", x: 818, y: 360, element: "COPPER", lines: [3, 4, 5], color: "#ea9b68" }],
-    ballast: { x: 574, y: 449, velocity: 0, direction: 1, mass: 8, radius: 48, drag: 0.985 },
+    ballast: { x: 574, y: 428, beamY: 412, velocity: 0, direction: 1, mass: 8, radius: 68, drag: 0.985 },
   };
 }
