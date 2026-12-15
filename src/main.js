@@ -2,9 +2,11 @@ import { createCanvasEngine, WORLD } from "./engine.js";
 import { drawWreck } from "./environment.js";
 import { createGameState } from "./state.js";
 import { attachInput } from "./input.js";
+import { createRigging } from "./rigging.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
+state.rigging = createRigging(state.level);
 
 function render(context) {
   drawWreck(context);
