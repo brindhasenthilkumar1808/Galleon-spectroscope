@@ -1,6 +1,7 @@
 import { createCanvasEngine, WORLD } from "./engine.js";
 import { drawWreck } from "./environment.js";
 import { createGameState } from "./state.js";
+import { attachInput } from "./input.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
@@ -14,3 +15,11 @@ function render(context) {
 }
 
 createCanvasEngine(canvas, render);
+attachInput(canvas, {
+  pointer() {
+    state.message = "The rigging will answer when the expedition begins.";
+  },
+  key(key) {
+    if (key === "r") state.message = "The expedition is ready to restart.";
+  },
+});
