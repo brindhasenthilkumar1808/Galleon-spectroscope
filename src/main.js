@@ -1,6 +1,6 @@
 import { createCanvasEngine } from "./engine.js";
 import { drawWreck } from "./environment.js";
-import { createGameState, resetLevel } from "./state.js";
+import { createGameState, resetLevel, showOutcome } from "./state.js";
 import { attachInput } from "./input.js";
 import { createRigging } from "./rigging.js";
 import { drawLightSource, drawPrism, drawSpectrum, getLockLines, traceSpectrum } from "./optics.js";
@@ -11,6 +11,7 @@ import { drawTutorial, TUTORIAL_STEPS } from "./tutorial.js";
 import { drawBallast, kickBallast, updateBallast } from "./ballast.js";
 import { createAudio } from "./audio.js";
 import { drawParticles, spawnBurst, updateParticles } from "./effects.js";
+import { drawOutcome, outcomeButtonAt } from "./outcome.js";
 
 const canvas = document.querySelector("#game-canvas");
 const state = createGameState();
@@ -27,6 +28,8 @@ function startLevel(level) {
   resetLevel(state, level);
   state.rigging = createRigging(state.level);
   state.tutorialStep = state.level === 1 ? 0 : TUTORIAL_STEPS.length;
+  state.particles.length = 0;
+  state.ballastCycles = 0;
   levelNumber.textContent = String(state.level).padStart(2, "0");
   objectiveText.textContent = getLevel(state.level).objective;
 }
@@ -41,6 +44,7 @@ function render(context, delta, time) {
   const lockLines = getLockLines(state.rigging.locks, rays);
   if (state.scene === "playing") state.elapsed += delta;
   const remaining = Math.max(0, getLevel(state.level).duration - state.elapsed);
+  if (state.scene === "playing" && remaining === 0) showOutcome(state, "lost");
   timerValue.textContent = `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(Math.floor(remaining % 60)).padStart(2, "0")}`;
   const illuminated = new Set(rays.filter((ray) => ray.hitLock).map((ray) => ray.index));
   for (const indicator of spectralIndicators) {
@@ -59,10 +63,7 @@ function render(context, delta, time) {
     drawLock(context, lock, solved, lockLines[lock.id]);
   }
   if (state.scene === "playing" && state.rigging.locks.every((lock) => state.solvedLocks[lock.id])) {
-    state.scene = "won";
-    state.outcome = "won";
-    state.message = "Every elemental lock is open.";
-    state.messageTime = Infinity;
+    showOutcome(state, "won");
   }
   for (const mirror of state.rigging.mirrors) drawMirror(context, mirror);
   for (const control of state.rigging.switches) drawSwitch(context, control);
@@ -71,12 +72,19 @@ function render(context, delta, time) {
   if (state.level === 1 && state.tutorialStep < TUTORIAL_STEPS.length) {
     drawTutorial(context, state.tutorialStep);
   }
+  if (state.scene === "won" || state.scene === "lost") drawOutcome(context, state);
 }
 
 createCanvasEngine(canvas, render);
 attachInput(canvas, {
   pointer(point) {
     audio.start();
+    if (state.scene === "won" || state.scene === "lost") {
+      const action = outcomeButtonAt(point, state);
+      if (action === "next") startLevel(2);
+      else if (action === "retry") startLevel(state.level);
+      return;
+    }
     if (state.level === 1 && point.x < 370 && point.y >= 110 && point.y <= 240
       && state.tutorialStep < TUTORIAL_STEPS.length) {
       state.tutorialStep += 1;
